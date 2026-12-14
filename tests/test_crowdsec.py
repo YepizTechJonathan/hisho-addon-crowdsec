@@ -42,6 +42,24 @@ def test_the_crowdsec_integration_reports_blocking_and_flags_a_dead_bouncer(flee
     assert titles == ["CrowdSec on offsite has no bouncer", "CrowdSec on offsite isn't reading logs"]
 
 
+def test_a_restart_that_resets_the_read_count_is_not_a_stall(fleet, monkeypatch):
+    mod = addons.provider(addons.get("crowdsec"))
+    clock = [1_000_000.0]
+    monkeypatch.setattr(mod.time, "time", lambda: clock[0])
+    mod._last_reads.pop("offsite", None)
+
+    def reads(n):
+        return {"acquisition": {"acquisition": {"file:/var/log/traefik/access.log": {"reads": n}}}}
+
+    assert not mod.facts("offsite", reads(5000))["stalled"]
+    clock[0] += 3600  # CrowdSec restarted (server update): counters start again, lower than before
+    assert not mod.facts("offsite", reads(40))["stalled"]
+    clock[0] += 1000
+    assert not mod.facts("offsite", reads(900))["stalled"]
+    clock[0] += 1000  # and a real stall after the restart is still caught
+    assert mod.facts("offsite", reads(900))["stalled"]
+
+
 def test_the_crowdsec_unban_button_deletes_that_decision_only(fleet, monkeypatch):
     mod = addons.provider(addons.get("crowdsec"))
     ran = []

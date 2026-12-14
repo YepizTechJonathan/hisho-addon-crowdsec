@@ -106,8 +106,9 @@ def facts(name: str, d: dict[str, Any]) -> dict[str, Any]:
     reads = sum(int(v.get("reads") or 0) for k, v in acq.items() if k.startswith("file:"))
     waf = sum(int(v.get("blocked") or 0) for v in ((d.get("appsec") or {}).get("appsec-engine") or {}).values())
     prev = _last_reads.get(name)
-    stalled = prev is not None and reads <= prev[1] and time.time() - prev[0] > 900
-    if prev is None or reads > prev[1]:
+    # A lower count than last time means CrowdSec restarted (its counters start at 0): a new start, not a stall.
+    stalled = prev is not None and reads == prev[1] and time.time() - prev[0] > 900
+    if prev is None or reads != prev[1]:
         _last_reads[name] = (time.time(), reads)
     pulls = [(_age(b.get("last_pull")), b) for b in bouncers if not b.get("revoked")]
     return {"bans": decisions, "alerts": alerts, "bouncers": pulls, "reads": reads, "waf_blocked": waf,

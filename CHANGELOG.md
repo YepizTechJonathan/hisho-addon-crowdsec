@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.2
+
+- "Isn't reading logs" no longer sticks after CrowdSec restarts (a server update): its line count starts again from 0, which is a new start, not a stall.
+
 ## 0.2.1
 
 - The Add box says it looks on the servers Hisho knows (never a network search), and with none, says to add the server first, with a button to Servers (SSH).

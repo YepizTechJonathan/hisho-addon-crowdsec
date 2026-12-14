@@ -5,7 +5,7 @@ name: crowdsec
 kind: integration
 title: CrowdSec
 description: Bot and attack blocking in front of your sites, and proof it's still working.
-version: 0.2.1
+version: 0.2.2
 you_need:
   - "CrowdSec running in Docker on a server you have"
   - "That server set up in the Servers (SSH) add-on"
